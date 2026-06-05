@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Segoe UI', Georgia, serif;
+  background: #0c0c1a;
+  color: white;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.confetti-container {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  pointer-events:none; z-index:999; overflow:hidden;
+}
+.confetti-piece {
+  position: absolute; top:-20px;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity:1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+}
+.stars { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+.star {
+  position:absolute; background:white; border-radius:50%;
+  animation: twinkle ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity:0.05; }
+  to { opacity:0.6; }
+}
+#main {
+  position:relative; z-index:1;
+  min-height:100vh;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding: 2.5rem 1.5rem;
+  text-align:center;
+}
+.card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 28px;
+  padding: 3rem 2.5rem;
+  max-width: 560px; width:100%;
+  backdrop-filter: blur(12px);
+}
+.cake-icon {
+  font-size: 72px;
+  display:block; margin-bottom:1.25rem;
+  animation: bounce 1.5s ease-in-out infinite alternate;
+}
+@keyframes bounce {
+  from { transform: translateY(0) rotate(-4deg); }
+  to { transform: translateY(-12px) rotate(4deg); }
+}
+.title {
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, #a8edea, #fed6e3, #ffd700);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 3s linear infinite;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+@keyframes shimmer {
+  0% { background-position: 0%; }
+  100% { background-position: 200%; }
+}
+.subtitle {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.45);
+  margin-bottom: 2rem;
+  font-style: italic;
+}
+.msg-panel {
+  background: rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 1.4rem 1.5rem;
+  margin: 0.9rem 0;
+  border: 1px solid rgba(255,255,255,0.08);
+  text-align: left;
+}
+.msg-panel .label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: rgba(255,215,0,0.5);
+  margin-bottom: 0.6rem;
+  font-family: 'Segoe UI', sans-serif;
+}
+.msg-panel p {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.82);
+  line-height: 1.8;
+}
+.highlight { color: #ffd700; font-weight: 600; }
+.divider {
+  display:flex; align-items:center; gap:10px;
+  color: rgba(255,255,255,0.1); margin: 1rem 0; font-size:0.8rem;
+}
+.divider::before, .divider::after {
+  content:''; flex:1; height:1px; background:rgba(255,255,255,0.08);
+}
+.btn-row {
+  display:flex; gap:1rem; justify-content:center;
+  flex-wrap:wrap; margin-top:2rem;
+}
+.btn {
+  padding: 0.75rem 1.6rem; border-radius:50px; border:none;
+  font-size:0.95rem; font-weight:600; cursor:pointer;
+  transition:all 0.2s; font-family:'Segoe UI', sans-serif;
+}
+.btn:hover { transform:scale(1.06); }
+.btn:active { transform:scale(0.97); }
+.btn-teal { background: linear-gradient(135deg, #a8edea, #38b2ac); color:#000; }
+.btn-gold { background: linear-gradient(135deg, #ffd700, #f6ad55); color:#000; }
+.btn-soft { background:rgba(255,255,255,0.09); color:white; border:1px solid rgba(255,255,255,0.15); }
+
+/* MODAL */
+#modal-overlay {
+  display:none; position:fixed;
+  top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.75); z-index:1000;
+  align-items:center; justify-content:center;
+  cursor: pointer; /* click outside to close */
+}
+#modal-overlay.show { display:flex; }
+.modal-box {
+  background:#0f0f25;
+  border:1px solid rgba(255,255,255,0.15);
+  border-radius:22px; padding:2.5rem 2rem;
+  max-width:400px; width:90%; text-align:center;
+  animation:popIn 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
+  cursor: default; /* don't close when clicking inside box */
+  position: relative;
+}
+@keyframes popIn {
+  0% { transform:scale(0.4); opacity:0; }
+  100% { transform:scale(1); opacity:1; }
+}
+/* X button top right */
+.modal-x {
+  position: absolute;
+  top: 14px; right: 18px;
+  font-size: 1.3rem;
+  color: rgba(255,255,255,0.35);
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.2s;
+}
+.modal-x:hover { color: white; }
+.modal-emoji { font-size:52px; display:block; margin-bottom:1rem; }
+.modal-title { font-size:1.35rem; font-weight:700; margin-bottom:0.75rem; color:#ffd700; }
+.modal-text {
+  color:rgba(255,255,255,0.8); line-height:1.8;
+  margin-bottom:1.75rem; font-size:0.97rem; white-space:pre-line;
+}
+.modal-hint {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.2);
+  margin-top: -1rem;
+  margin-bottom: 1rem;
+  font-style: italic;
+}
+.modal-close {
+  background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15);
+  color:white; padding:0.6rem 1.5rem; border-radius:50px;
+  cursor:pointer; font-size:0.9rem;
+}
+.ticker-wrap { overflow:hidden; margin-top:2rem; white-space:nowrap; }
+.ticker {
+  display:inline-block; animation:ticker 22s linear infinite;
+  font-size:0.85rem; color:rgba(255,255,255,0.3);
+}
+@keyframes ticker { 0%{transform:translateX(100%);} 100%{transform:translateX(-100%);} }
+.signature {
+  margin-top: 1.75rem;
+  padding: 1rem 1.5rem;
+  background: rgba(255,215,0,0.07);
+  border: 1px solid rgba(255,215,0,0.2);
+  border-radius: 14px;
+  font-size: 1rem;
+  color: rgba(255,255,255,0.75);
+  font-style: italic;
+}
+.signature span {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-style: normal;
+  color: #ffd700;
+}
+.footer { margin-top:1rem; font-size:0.78rem; color:rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="confetti-container" id="confetti"></div>
+
+<div id="main">
+  <div class="card">
+    <span class="cake-icon">🎂</span>
+    <div class="title">Happy Birthday, Farhan!</div>
+    <div class="subtitle">Today is your day — may it be as wonderful as you deserve 🌟</div>
+
+    <div class="msg-panel">
+      <div class="label">🎉 Congratulations!</div>
+      <p><span class="highlight">Many happy returns of the day, Farhan!</span> May Allah bless this new year of your life with good health, happiness, and endless barakah. 🎁</p>
+    </div>
+
+    <div class="divider">✦ ✦ ✦</div>
+
+    <div class="msg-panel">
+      <div class="label">💛 A Little Prayer</div>
+      <p>May Allah grant you <span class="highlight">success in this world and the hereafter.</span> May your difficulties become easy, your dreams come true, and may you always be surrounded by good people. Ameen. 🤲</p>
+    </div>
+
+    <div class="divider">✦ ✦ ✦</div>
+
+    <div class="msg-panel">
+      <div class="label">🎈 This Year is Yours</div>
+      <p>May this year bring you everything you have been hoping for. <span class="highlight">Celebrate today, smile a little more,</span> and know that you are truly appreciated. 😊</p>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-teal" onclick="showModal('wish')">🎂 Special Wish</button>
+      <button class="btn btn-gold" onclick="showModal('dua')">🤲 A Dua for Farhan</button>
+      <button class="btn btn-soft" onclick="moarConfetti()">🎊 Celebrate!</button>
+    </div>
+
+    <div class="ticker-wrap">
+      <span class="ticker">🎂 Happy Birthday Farhan! 🎉 May Allah bless you with happiness and barakah 🌟 Wishing you a long, healthy and blessed life 🤲 May this day come again and again! 🎈 Enjoy your cake today! 😄</span>
+    </div>
+
+    <div class="signature">
+      With warm wishes & prayers for you,
+      <span>— Nimra 🌸</span>
+      <small style="display:block; margin-top:4px; font-size:0.8rem; color:rgba(255,255,255,0.35); font-style:italic;">Your Future Wife</small>
+    </div>
+
+    <div class="footer">Made with sincerity, just for you 🎂</div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="handleOverlayClick(event)">
+  <div class="modal-box">
+    <span class="modal-x" onclick="closeModal()">✕</span>
+    <span class="modal-emoji" id="modal-emoji">🎉</span>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-text" id="modal-text"></div>
+    <div class="modal-hint">Tap outside or press ✕ to close</div>
+    <button class="modal-close" onclick="closeModal()">Close ✕</button>
+  </div>
+</div>
+
+<script>
+const modals = {
+  wish: {
+    emoji: '🎂',
+    title: 'A Special Wish for Farhan!',
+    text: 'Dear Farhan,\n\nWishing you a very Happy Birthday! 🎉\n\nMay this new year of your life be filled with blessings, good health, and moments that make you smile. May every step you take be guided by Allah\'s mercy and grace.\n\nThis day comes once a year — I hope it is truly a wonderful one for you. 🎂✨\n\n— Nimra 🌸\nYour Future Wife'
+  },
+  dua: {
+    emoji: '🤲',
+    title: 'A Dua for Farhan',
+    text: 'Ya Allah,\n\nPlease bless Farhan with good health and happiness.\nGrant barakah in his rizq.\nMake his difficulties easy.\nFulfill his dreams and duas.\nAnd grant him success in this world and the hereafter.\n\nAmeen ya Rabbul Aalameen. 🌙\n\n— Nimra 🌸'
+  }
+};
+
+function showModal(type) {
+  const d = modals[type];
+  document.getElementById('modal-emoji').textContent = d.emoji;
+  document.getElementById('modal-title').textContent = d.title;
+  document.getElementById('modal-text').textContent = d.text;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+// Close when clicking dark background, not the box itself
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modal-overlay')) {
+    closeModal();
+  }
+}
+
+// Close with Escape key too
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Stars
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2 + 0.5;
+  s.style.width = size + 'px'; s.style.height = size + 'px';
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.top = Math.random() * 100 + 'vh';
+  s.style.animationDuration = (2 + Math.random() * 4) + 's';
+  s.style.animationDelay = (Math.random() * 4) + 's';
+  starsEl.appendChild(s);
+}
+
+function makeConfetti(count, autoRemove) {
+  const container = document.getElementById('confetti');
+  const colors = ['#a8edea','#ffd700','#fed6e3','#f6ad55','#90cdf4','#9ae6b4'];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.width = (7 + Math.random() * 7) + 'px';
+    el.style.height = (7 + Math.random() * 10) + 'px';
+    el.style.animationDuration = (4 + Math.random() * 5) + 's';
+    el.style.animationDelay = (Math.random() * 3) + 's';
+    container.appendChild(el);
+    if (autoRemove) setTimeout(() => el.remove(), 8000);
+  }
+}
+function moarConfetti() { makeConfetti(45, true); }
+makeConfetti(60, false);
+</script>
+</body>
+</html>
